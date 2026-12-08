@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Package Assistant: eGain take-home</title>
+<style>
+  /* Source for docs/presentation.pdf. Print to PDF at 1280x720 with backgrounds on. */
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --magenta: #b91d8f; --purple: #7b2d9b; --tint: #fef6fe; --tint2: #fef0fd;
+    --ink: #212121; --muted: #666; --line: #e8e3e8;
+    --gradient: linear-gradient(100deg, var(--purple), var(--magenta));
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Helvetica Neue', 'Open Sans', Helvetica, Arial, sans-serif; color: var(--ink); }
+  .slide { position: relative; width: 1280px; height: 720px; padding: 0 64px; overflow: hidden; break-after: page; background: #fff; }
+  .slide:last-child { break-after: auto; }
+  .band { position: absolute; inset: 0 0 auto 0; height: 14px; background: var(--gradient); }
+  .eyebrow { margin: 46px 0 6px; color: var(--magenta); font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  h1 { margin: 0 0 20px; font-size: 34px; line-height: 1.15; }
+  .footer { position: absolute; left: 64px; right: 64px; bottom: 22px; display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; }
+  .grid { display: grid; gap: 28px; }
+  .cols-2 { grid-template-columns: 1fr 1fr; }
+  .card { padding: 18px 22px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+  .card.tint { background: var(--tint); border-color: var(--tint2); }
+  .card h3 { margin: 0 0 6px; font-size: 19px; }
+  .card.compact { padding: 13px 18px; } .card.compact h3 { font-size: 17.5px; margin-bottom: 3px; } .card.compact p { font-size: 15px; }
+  .card p, li { margin: 0; font-size: 16.5px; line-height: 1.45; }
+  ul { margin: 0; padding-left: 20px; } li + li { margin-top: 8px; }
+  .pill { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--tint2); color: #8f1670; font-size: 13px; font-weight: 700; }
+  code { padding: 1px 6px; border-radius: 6px; background: var(--tint2); font-size: .9em; }
+  .stat { text-align: center; padding: 14px 8px; border-radius: 16px; background: var(--tint); }
+  .stat b { display: block; font-size: 32px; color: var(--magenta); line-height: 1.1; }
+  .stat span { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- 1. DESIGN CHOICES -->
+<section class="slide">
+  <div class="band"></div>
+  <p class="eyebrow">1 · Design choices</p>
+  <h1>A conversation that adapts to what happened to the package</h1>
+  <div class="grid" style="grid-template-columns: 390px 1fr; gap: 36px;">
+    <div style="display:grid; gap:12px; align-content:start;">
+      <div class="card tint compact"><h3>Branch on status</h3><p>A delivered-but-missing parcel and a stalled one are different problems. The bot reads the shipment, then picks the conversation.</p></div>
+      <div class="card compact"><h3>Chips + free text</h3><p>One-tap replies for speed, typed input for freedom, both matched by the same rules.</p></div>
+      <div class="card compact"><h3>Never trap the customer</h3><p>A person is always one step away; repeated misses escalate with context instead of looping.</p></div>
+      <div class="card compact"><h3>On-brand and accessible</h3><p>Magenta, gradient, pill buttons and rounded cards sampled from egain.com. Passes WCAG AA contrast.</p></div>
+    </div>
+
+    <svg viewBox="0 0 660 500" style="height:520px; width:100%" role="img" aria-label="Conversation flow summary" font-family="Helvetica Neue, Open Sans, Arial, sans-serif">
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#7b2d9b"/></marker>
+        <style>
+          .n { fill:#fef6fe; stroke:#b91d8f; stroke-width:1.5; }
+          .hot { fill:#b91d8f; stroke:#b91d8f; }
+          .t { font-size:13.5px; fill:#212121; text-anchor:middle; }
+          .tw { font-size:13.5px; fill:#fff; text-anchor:middle; font-weight:700; }
+          .tb { font-size:13.5px; fill:#212121; text-anchor:middle; font-weight:700; }
+          .ts { font-size:11.5px; fill:#666; text-anchor:middle; }
+          .tsa { font-size:11.5px; fill:#9a4a00; text-anchor:middle; }
+          .l { stroke:#7b2d9b; stroke-width:1.6; fill:none; marker-end:url(#a); }
+          .lab { font-size:11.5px; fill:#8f1670; font-weight:700; text-anchor:middle; }
+        </style>
+      </defs>
+
+      <!-- Row 1: greeting → ask → look up -->
+      <rect class="n" x="0" y="10" width="140" height="56" rx="28"/><text class="t" x="70" y="43">Greeting</text>
+      <path class="l" d="M140 38H190"/>
+      <rect class="n" x="195" y="10" width="190" height="56" rx="10"/>
+      <text class="tb" x="290" y="34">Ask tracking number</text>
+      <text class="tsa" x="290" y="53">bad format / not found → re-ask</text>
+      <path class="l" d="M385 38H425"/>
+      <rect class="hot" x="430" y="10" width="190" height="56" rx="10"/><text class="tw" x="525" y="43">Look up status</text>
+
+      <!-- Fan-out to three branches -->
+      <path class="l" d="M525 66V92H100V138"/>
+      <path class="l" d="M525 66V92H330V138"/>
+      <path class="l" d="M525 66V92H560V138"/>
+      <text class="lab" x="108" y="118" style="text-anchor:start">moving</text><text class="lab" x="338" y="118" style="text-anchor:start">delivered</text><text class="lab" x="568" y="118" style="text-anchor:start">stalled</text>
+
+      <!-- Column 1: moving -->
+      <rect class="n" x="10" y="143" width="180" height="62" rx="10"/><text class="tb" x="100" y="168">Status card + ETA</text><text class="ts" x="100" y="187">in transit · out for delivery · label</text>
+      <path class="l" d="M100 205V233"/>
+      <rect class="n" x="10" y="238" width="180" height="40" rx="10"/><text class="t" x="100" y="263">Offer delivery alerts</text>
+
+      <!-- Column 2: delivered -->
+      <rect class="n" x="240" y="143" width="180" height="62" rx="10"/><text class="tb" x="330" y="168">"Did you get it?"</text><text class="ts" x="330" y="187">then porch / neighbor tips</text>
+      <!-- Column 3: stalled -->
+      <rect class="n" x="470" y="143" width="180" height="62" rx="10"/><text class="tb" x="560" y="168">Apologize + options</text><text class="ts" x="560" y="187">claim · keep waiting</text>
+
+      <!-- Claim -->
+      <path class="l" d="M330 205V292"/><path class="l" d="M560 205V292"/>
+      <text class="lab" x="338" y="252" style="text-anchor:start">still missing</text>
+      <text class="lab" x="568" y="252" style="text-anchor:start">file claim</text>
+      <rect class="hot" x="240" y="297" width="410" height="62" rx="10"/>
+      <text class="tw" x="445" y="322">Claim: verify ZIP → replacement or refund</text>
+      <text class="tw" x="445" y="342" style="font-weight:400;font-size:12.5px">→ confirm → reference number</text>
+
+      <!-- Wrap-up -->
+      <path class="l" d="M100 278V398H228"/><path class="l" d="M445 359V380H325V386"/>
+      <rect class="n" x="230" y="388" width="190" height="42" rx="21"/><text class="t" x="325" y="414">Anything else? → Feedback</text>
+
+      <!-- Safety net strip -->
+      <rect x="0" y="448" width="650" height="46" rx="12" fill="#7b2d9b"/>
+      <text class="tw" x="325" y="468">From any step: "agent" · 3 unusable replies · upset customer</text>
+      <text class="tw" x="325" y="486" style="font-weight:400;font-size:12.5px">→ hand off to a person, with the package and claim context</text>
+    </svg>
+  </div>
+  <div class="footer"><span>Package Assistant · eGain Analyst I take-home</span><span>1 / 4</span></div>
+</section>
+
+<!-- 2. TECHNICAL IMPLEMENTATION -->
+<section class="slide">
+  <div class="band"></div>
+  <p class="eyebrow">2 · Technical implementation</p>
+  <h1>A DOM-free engine: the whole flow is testable in milliseconds</h1>
+  <div class="grid" style="grid-template-columns: 520px 1fr; gap: 40px;">
+    <div style="display:grid; gap:10px; align-content:start;">
+      <div class="card tint"><span class="pill">ui/</span><h3 style="margin-top:6px">Rendering only</h3><p>Chat view, shipment card, typing indicator, demo panel. Text set via <code>textContent</code> (no HTML injection).</p></div>
+      <div style="text-align:center;color:#7b2d9b;font-size:18px;line-height:1">↓ &nbsp;<code>send(text)</code> → <code>Turn</code> &nbsp;↑</div>
+      <div class="card" style="border-color:#b91d8f; border-width:2px"><span class="pill">bot/</span><h3 style="margin-top:6px">Conversation engine</h3><p>State machine plus shared safety nets (strikes, global intents, input guards). The flow itself is a <b>table of states</b>.</p></div>
+      <div style="text-align:center;color:#7b2d9b;font-size:18px;line-height:1">↓ &nbsp;async <code>lookup()</code>&nbsp; ↑</div>
+      <div class="card tint"><span class="pill">services/</span><h3 style="margin-top:6px">Carrier data</h3><p>Mock shipments behind an async interface, ready to swap for a real tracking API.</p></div>
+    </div>
+    <div style="display:grid; gap:18px; align-content:start;">
+      <ul>
+        <li><b>Plain JavaScript, ES modules, zero runtime dependencies.</b> No build step; <code>npm start</code> and go.</li>
+        <li><b>Flow as data.</b> Adding a step is one entry in <code>states.js</code> with <code>enter</code>, <code>quickReplies</code> and <code>onInput</code>; the safety nets apply automatically.</li>
+        <li><b>Handlers return intent, not side effects:</b> <code>go</code> (move on), <code>stay</code> (answer), <code>retry</code> (a strike).</li>
+        <li><b>Injected dependencies</b> (tracking service, clock, claim IDs) keep tests deterministic.</li>
+        <li><b>All copy in one file</b>, so tone can be reviewed without reading logic.</li>
+      </ul>
+      <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap:12px;">
+        <div class="stat"><b>37</b><span>tests, all passing</span></div>
+        <div class="stat"><b>15</b><span>small modules</span></div>
+        <div class="stat"><b>0</b><span>runtime deps</span></div>
+        <div class="stat"><b>8</b><span>error-handling cases</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span>Package Assistant · eGain Analyst I take-home</span><span>2 / 4</span></div>
+</section>
+
+<!-- 3. CHALLENGES -->
+<section class="slide">
+  <div class="band"></div>
+  <p class="eyebrow">3 · Challenges faced</p>
+  <h1>The hard part wasn't the happy path. It was everything a real customer might type.</h1>
+  <div class="grid cols-2" style="gap:18px;">
+    <div class="card tint"><h3>"No, I haven't" vs. "Yes, I got it"</h3><p>Keyword matching can read negation as agreement. Negation now always wins, and a test checks that every tappable chip maps to the intent it stands for.</p></div>
+    <div class="card tint"><h3>Over-eager intents</h3><p>"Help me find my package" was hijacked by the Help command. The Help command now only matches a whole message, so real requests flow through.</p></div>
+    <div class="card"><h3>Escalating without trapping or nagging</h3><p>Too early feels dismissive; too late feels like a loop. Landed on a ladder: re-prompt → offer a person → hand off automatically on the 3rd miss, resetting after any success.</p></div>
+    <div class="card"><h3>Bugs only a real browser showed</h3><p>The newest message was clipped once the reply bar appeared, and input typed during a lookup was silently dropped. Fixed with re-anchored scrolling and an immediate typing indicator.</p></div>
+    <div class="card"><h3>Realistic data without a real API</h3><p>Mock shipments use dates relative to "now" and an injected clock, so the demo always looks current and tests never flake.</p></div>
+    <div class="card"><h3>Matching eGain's brand without their assets</h3><p>Sampled colors, type and component shapes from egain.com rather than copying the logo, and kept it a clearly labelled concept.</p></div>
+  </div>
+  <div class="footer"><span>Package Assistant · eGain Analyst I take-home</span><span>3 / 4</span></div>
+</section>
+
+<!-- 4. IMPROVEMENTS -->
+<section class="slide">
+  <div class="band"></div>
+  <p class="eyebrow">4 · With more time</p>
+  <h1>From a convincing prototype to something a contact center could run</h1>
+  <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap:18px;">
+    <div class="card tint">
+      <span class="pill">Understand more</span>
+      <ul style="margin-top:12px">
+        <li>Replace keywords with NLU or an LLM for intent and entities (order number, address, dates).</li>
+        <li>Ground policy answers (claim windows, carrier rules) in a governed knowledge base such as eGain Knowledge.</li>
+        <li>Multi-turn memory: "same package as before".</li>
+      </ul>
+    </div>
+    <div class="card tint">
+      <span class="pill">Connect for real</span>
+      <ul style="margin-top:12px">
+        <li>Live carrier API with webhooks for proactive "it's delayed" outreach.</li>
+        <li>Authenticate via order number plus email; persist claims and open a CRM ticket.</li>
+        <li>Live-agent handoff that carries the transcript, not just a summary.</li>
+      </ul>
+    </div>
+    <div class="card tint">
+      <span class="pill">Prove and grow</span>
+      <ul style="margin-top:12px">
+        <li>Analytics: drop-off by state, escalation rate, resolution rate, CSAT.</li>
+        <li>A/B test copy and the escalation ladder.</li>
+        <li>More channels (SMS, WhatsApp, voice) and languages, reusing the same engine.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:22px; display:flex; gap:18px; align-items:center; border-color:#b91d8f;">
+    <span class="pill" style="background:#b91d8f;color:#fff">Next step I'd take first</span>
+    <p>Wire the real tracking API and measure how many "where is my package?" chats resolve without an agent.</p>
+  </div>
+  <div class="footer"><span>Package Assistant · eGain Analyst I take-home</span><span>4 / 4</span></div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "egain-lost-package-chatbot",
+  "version": "1.0.0",
+  "description": "Customer-service chatbot that helps a shopper track or report a lost package (eGain take-home).",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
