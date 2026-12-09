@@ -1,8 +1,28 @@
 # Package Assistant: a lost-package chatbot
 
-A customer-service chatbot that helps a shopper **track a package and, if it's lost, file a claim**, built as a take-home prototype for eGain. Scenario chosen: *helping a customer track a lost package*.
+A customer-service chatbot that helps a shopper **track a package and, if it's lost, file a claim**, plus an **analyst dashboard** that shows where the bot is failing and what customers are actually asking. Built as a take-home prototype for eGain. Scenario chosen: *helping a customer track a lost package*.
 
 ![The chatbot next to the demo scenario panel](docs/screenshots/01-welcome.png)
+
+## Approach
+
+I set out to build two things, because a chatbot is a product that someone has to support after launch:
+
+1. **A bot that handles the different situations a customer with a delivery question can be in.** "Where's my package?" is not one question. A package that is moving, one that was marked delivered but never arrived, and one that has stalled for a week need different help. So the bot looks the package up first and **branches on its status** instead of following one script:
+
+   | Package status | What the customer really needs | What the bot does |
+   |---|---|---|
+   | In transit | Reassurance and an ETA | Status card, offer delivery alerts |
+   | Out for delivery | Confirmation it's close | Status card, "arrives today" |
+   | Label created | To know why nothing is moving | Explains the carrier hasn't collected it yet, offers alerts |
+   | Delivered, customer says no | To rule out a mis-delivery | Search tips (porch, neighbors), then a claim |
+   | Stalled for days | A remedy, not a status | Apologizes, offers a claim (replacement or refund) or waiting with alerts |
+
+   When the customer types something unexpected, the bot never loops: it re-prompts with options, offers a person on the second miss, and hands off with context on the third (see [error handling](#error-handling-unexpected-input)).
+
+2. **A dashboard for the people behind the bot,** so the next round of development is driven by evidence rather than guesses. Every customer message is logged (with personal data redacted), and the [analyst view](#the-support-side-analyst-view) turns the log into what a support analyst needs: how many chats the bot resolved alone, why chats reached a person, where customers get stuck, and a ranked list of the questions the bot couldn't answer. Each entry can become an engineering ticket with steps to reproduce.
+
+The loop this enables is: **ship the bot, watch what customers ask that it can't handle, fix the highest-impact gap, and check that it improved.** The conversation design is half the job; supporting it in production is the other half.
 
 ## Run it
 
