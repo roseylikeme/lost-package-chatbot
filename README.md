@@ -1,6 +1,6 @@
 # Package Assistant: a lost-package chatbot
 
-A customer-service chatbot that helps a shopper **track a package and, if it's lost, file a claim**, built as a take-home prototype for eGain (Analyst I, Solution Success). Scenario chosen: *helping a customer track a lost package*.
+A customer-service chatbot that helps a shopper **track a package and, if it's lost, file a claim**, built as a take-home prototype for eGain. Scenario chosen: *helping a customer track a lost package*.
 
 ![The chatbot next to the demo scenario panel](docs/screenshots/01-welcome.png)
 
