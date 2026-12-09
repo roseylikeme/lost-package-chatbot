@@ -10,7 +10,7 @@ No dependencies and no build step. You need Node 18+ (tests only) and Python 3 (
 
 ```bash
 npm start          # serves the app at http://localhost:8080
-npm test           # runs the 37 unit and conversation tests
+npm test           # runs the 58 unit, conversation and analytics tests
 ```
 
 Then open <http://localhost:8080>. (ES modules require a web server, so double-clicking `index.html` won't work.)
@@ -42,6 +42,19 @@ In one paragraph: the bot greets, asks for a tracking number, looks the package 
 | ![](docs/screenshots/04-lost-package-claim.png) | ![](docs/screenshots/05-claim-filed.png) |
 | **Frustration → offer a person** | **Automatic handoff with context** |
 | ![](docs/screenshots/06-frustration-and-offer.png) | ![](docs/screenshots/07-handoff.png) |
+
+## The support side: analyst view
+
+A chatbot is only as good as the people who tune it. Every customer message the bot handles is logged as a **redacted event** (tracking numbers, emails, phone numbers and ZIP codes are replaced before anything is stored). Open <http://localhost:8080/analyst.html> (or the link under the demo panel) to see what a support analyst would:
+
+- **Resolved by the bot** (containment) versus **handed to a person**, and *why* each handoff happened.
+- **Where customers get stuck**: the share of messages at each step the bot couldn't use.
+- A ranked **tuning backlog** of messages the bot missed, each tagged with a cause so it goes to the right owner: *Wording* (conversation design), *Format* (parser or format hint), or *Data* (looked valid, matched no record).
+- **Draft ticket**: one click writes an engineering-ready bug report with steps to reproduce, expected versus actual, severity and a suggested fix.
+
+Chat in one tab and watch the other update live, or press **Load sample data** to replay 20 scripted customers through the real engine.
+
+![Analyst view with a drafted ticket](docs/screenshots/08-analyst-view.png)
 
 ## Error handling (unexpected input)
 
@@ -77,11 +90,14 @@ src/
     intents.js, parsers.js      Keyword intents; tracking-number and ZIP extraction
     copy.js                     Every word the bot says, in one place
     protocol.js                 State ids, message builders, handler results
+    events.js                   Analytics events the engine emits, plus redaction
   services/                     Carrier data behind an async interface
     tracking-service.js         lookup(trackingNumber), swap for a real API
     mock-shipments.js           Sample packages (dates relative to "now")
-  ui/                           Rendering only: chat view, shipment card, demo panel
-tests/                          node:test: flows, errors, parsers, intents, service
+  analytics/                    Event store, summary maths, ticket drafting, sample data
+  ui/                           Rendering only: chat view, shipment card, demo panel, analyst view
+analyst.html, src/analyst-main.js   The analyst page
+tests/                          node:test: flows, errors, parsers, intents, service, analytics
 ```
 
 Key decisions:
@@ -89,11 +105,12 @@ Key decisions:
 - **The engine never touches the DOM.** `send(text)` returns a plain `Turn` (messages, suggested replies, placeholder), so the whole conversation is testable in Node in milliseconds, and the same engine could sit behind a different channel such as SMS or an eGain widget.
 - **The flow is data.** Adding or changing a step means editing one entry in `states.js`; the shared safety nets in `conversation.js` apply automatically.
 - **The carrier API is an injected, async dependency,** so the mock can be replaced without changing the bot. Time and claim-ID generation are injected too, which keeps tests deterministic.
+- **Observable by design.** The engine reports what it did through an optional `onEvent` callback; the logger is injected, can't break a chat if it fails, and sees only redacted text.
 - **Plain JavaScript, ES modules, zero runtime dependencies.** JSDoc types document the shapes.
 
 ## Limitations (it's a prototype)
 
-Intent matching is keyword-based rather than NLU; data is mocked; no live agent is connected; claims aren't persisted. The slide deck covers what I'd do next.
+Intent matching is keyword-based rather than NLU; data is mocked; no live agent is connected; claims aren't persisted; analytics live in the browser's localStorage rather than a server. The slide deck covers what I'd do next.
 
 ## Presentation
 

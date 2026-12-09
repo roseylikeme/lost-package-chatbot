@@ -1,4 +1,5 @@
 /** Wires the conversation engine to the page. */
+import { EventStore } from './analytics/event-store.js';
 import { createConversation } from './bot/conversation.js';
 import { DEMO_SCENARIOS, buildMockShipments } from './services/mock-shipments.js';
 import { TrackingService } from './services/tracking-service.js';
@@ -8,7 +9,9 @@ import { renderDemoPanel } from './ui/demo-panel.js';
 const SIMULATED_LOOKUP_MS = 600;
 
 const tracking = new TrackingService(buildMockShipments(new Date()), { latencyMs: SIMULATED_LOOKUP_MS });
-const conversation = createConversation({ tracking });
+const events = new EventStore(window.localStorage);
+// Every customer message is logged (redacted) so the analyst view can see what the bot is missing.
+const conversation = createConversation({ tracking, onEvent: (event) => events.append(event) });
 let busy = false;
 
 const view = new ChatView(

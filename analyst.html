@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Analyst view | Package Assistant</title>
+    <meta name="description" content="Support-analyst dashboard for the package assistant: containment, handoffs, and a tuning backlog." />
+    <link rel="stylesheet" href="styles/app.css" />
+    <link rel="stylesheet" href="styles/analyst.css" />
+    <script type="module" src="src/analyst-main.js"></script>
+  </head>
+  <body>
+    <div class="banner">
+      <p class="banner__title">Analyst view</p>
+      <p class="banner__subtitle">What the bot is missing, and what to hand to engineering · <a href="index.html">Back to the chat</a></p>
+    </div>
+
+    <main class="page">
+      <div class="toolbar">
+        <p id="source" class="toolbar__source" role="status"></p>
+        <button id="load-sample" class="btn" type="button">Load sample data</button>
+        <button id="clear" class="btn btn--quiet" type="button">Clear log</button>
+      </div>
+      <div id="dashboard"></div>
+      <div id="ticket-slot"></div>
+      <p class="privacy">
+        Customer text is redacted before it is logged: tracking numbers, emails, phone numbers and ZIP codes are replaced with placeholders.
+        Data stays in this browser (localStorage); a real deployment would send events to an analytics service.
+      </p>
+    </main>
+  </body>
+</html>

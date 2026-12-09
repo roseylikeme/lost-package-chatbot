@@ -130,11 +130,11 @@
         <li><b>Flow as data.</b> Adding a step is one entry in <code>states.js</code> with <code>enter</code>, <code>quickReplies</code> and <code>onInput</code>; the safety nets apply automatically.</li>
         <li><b>Handlers return intent, not side effects:</b> <code>go</code> (move on), <code>stay</code> (answer), <code>retry</code> (a strike).</li>
         <li><b>Injected dependencies</b> (tracking service, clock, claim IDs) keep tests deterministic.</li>
-        <li><b>All copy in one file</b>, so tone can be reviewed without reading logic.</li>
+        <li><b>Built to be supported.</b> The engine emits redacted events; an <b>analyst view</b> turns them into containment, handoff reasons and a ranked tuning backlog with one-click engineering tickets.</li>
       </ul>
       <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap:12px;">
-        <div class="stat"><b>37</b><span>tests, all passing</span></div>
-        <div class="stat"><b>15</b><span>small modules</span></div>
+        <div class="stat"><b>58</b><span>tests, all passing</span></div>
+        <div class="stat"><b>22</b><span>small modules</span></div>
         <div class="stat"><b>0</b><span>runtime deps</span></div>
         <div class="stat"><b>8</b><span>error-handling cases</span></div>
       </div>
@@ -184,7 +184,7 @@
     <div class="card tint">
       <span class="pill">Prove and grow</span>
       <ul style="margin-top:12px">
-        <li>Analytics: drop-off by state, escalation rate, resolution rate, CSAT.</li>
+        <li>Send events to a real analytics store (the analyst view already reads them); add CSAT and trends over time.</li>
         <li>A/B test copy and the escalation ladder.</li>
         <li>More channels (SMS, WhatsApp, voice) and languages, reusing the same engine.</li>
       </ul>

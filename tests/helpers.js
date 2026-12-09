@@ -26,3 +26,19 @@ export const spoken = (turn) =>
     .filter((m) => m.type === 'text')
     .map((m) => m.text)
     .join('\n');
+
+/** A conversation that records every analytics event it emits. Session ids are S1, S2, ... */
+export function newRecordedConversation() {
+  const events = [];
+  let sessions = 0;
+  const tracking = new TrackingService(buildMockShipments(NOW));
+  const conversation = createConversation({
+    tracking,
+    now: () => NOW,
+    newClaimId: () => 'CLM-TEST01',
+    newSessionId: () => `S${++sessions}`,
+    onEvent: (event) => events.push(event),
+  });
+  conversation.start();
+  return { conversation, events };
+}

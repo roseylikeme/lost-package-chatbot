@@ -529,3 +529,8 @@ code {
     scroll-behavior: auto !important;
   }
 }
+
+.demo__link {
+  color: var(--magenta-dark);
+  font-weight: 600;
+}
